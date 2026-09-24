@@ -2,368 +2,308 @@
 
 [简体中文](../webssh.md)
 
-The R-Bot client includes a full-featured Web SSH terminal. Connect to and manage remote servers directly from your browser — no client software required.
+Connect to your servers from the browser. No SSH client to install.
 
 ---
 
-## Access
+## Opening and signing in
 
-After starting the client, visit:
+Go to `https://your-ip:9527`. The default certificate is self-signed, so the browser will warn you — continue anyway. To get rid of the warning, see [SSL Certificates](#ssl-certificate-configuration) below.
 
-```
-https://YOUR_IP:9527
-```
+Two ways to sign in:
 
-> Uses HTTPS + TLSv1.3 by default. On first visit, the browser will warn about the self-signed certificate — you can trust it manually or configure ACME auto-certificates.
-
----
-
-## Page Layout
-
-After login, the main interface uses a **four-view switching** layout:
-
-```
-┌─────────────────────────────────────────────────────┐
-│ Top Bar: Brand | Language | Theme | Lightning |      │
-│          Settings | Logout                           │
-├─────────────────────────────────────────────────────┤
-│                                                     │
-│  Main Content (View Switching)   Config Drawer      │
-│  · Host Dashboard                (slides from right)│
-│  · Terminal Workspace                               │
-│  · Cloud Management                                 │
-│  · Lightning Benefits                               │
-│                                                     │
-└─────────────────────────────────────────────────────┘
-```
-
-| Area | Description |
-|------|-------------|
-| **Top Bar** | Brand logo "R·Cloud·SSH", language selector, theme picker (8 themes), Lightning entry, settings menu (SSL Certificates / Config Files), light/dark mode toggle, logout |
-| **Host Dashboard** | Default view after login — displays all saved host sessions as a card grid with search, cloud host sync, add session, and batch selection |
-| **Terminal Workspace** | Auto-switches when connecting to a host — includes tab bar, terminal panes, and SFTP panel (drag-resizable height) |
-| **Cloud Management** | Multi-cloud resource management workbench — see [Cloud Management Guide](./cloud.md) |
-| **Config Drawer** | Right-sliding panel for connection details, authentication, and port forwarding configuration |
-
----
-
-## Login Authentication
-
-Two login methods are supported:
-
-### Password Login
-
-Log in directly using the `username` and `password` configured in `client_config`.
-
-### Telegram Verification Code
-
-1. Click "Send Verification Code"
-2. The bot sends an 8-digit code via Telegram
-3. Enter the code within 60 seconds to log in
-
-> Anti-abuse protection: After 3 consecutive requests within 10 minutes, a CAPTCHA (arithmetic question) is triggered to prevent brute-force attacks.
+- **Username and password** — the `username` and `password` in `client_config`
+- **Telegram code** — click "Send Code", the bot sends you a code, enter it within 60 seconds
 
 ![Login Page](../../screenshots/login.jpg)
 
 ---
 
-## SSH Connections
+## Layout
 
-### New Connection
+```
+┌─────────────────────────────────────────────────────┐
+│ Top bar: Language | Theme | Lightning | Settings    │
+├─────────────────────────────────────────────────────┤
+│                                                     │
+│  Main area (switchable)      Config drawer (right)  │
+│  · Host panel                                       │
+│  · Terminal workspace                               │
+│  · Cloud management                                 │
+│  · Lightning                                        │
+│                                                     │
+└─────────────────────────────────────────────────────┘
+```
 
-1. Click "Add Session" in the host dashboard — the config drawer slides in from the right
-2. Fill in connection details:
-   - **Session Name** — Custom name (optional)
-   - **Host** — IP address or domain name
-   - **Port** — Default 22
-   - **Username** — SSH login user
-   - **Auth Method** — Password or private key
-3. Click "Connect" to auto-switch to the terminal workspace
-
-### Authentication Methods
-
-| Method | Description |
-|--------|-------------|
-| **Password** | Enter SSH password |
-| **Private Key** | Paste key content or select a saved key; supports passphrase |
-
-### SOCKS5 Proxy
-
-SSH connections support SOCKS5 proxy for restricted network environments. Configure the proxy address and port in the config drawer.
-
-### Host Fingerprint Verification
-
-On first connection, the SHA256 host fingerprint is displayed for confirmation and saved. If the fingerprint changes on subsequent connections (possibly due to server reinstallation or a security risk), a warning is shown.
-
-### Quick Connect
-
-In the host dashboard, click the "Quick Connect" button on a saved host card to connect directly without re-entering details. Click the "Load" button to open the config drawer for editing connection parameters.
-
-### Auto-Reconnect
-
-When an SSH connection is interrupted (e.g., server reboot or network fluctuation), the terminal automatically attempts to reconnect using an exponential backoff strategy — no manual action needed to restore the session.
-
-### Multi-Tab
-
-Multiple SSH connections can be open simultaneously, each in its own tab, freely switchable. The tab bar also integrates system resource monitoring metrics (CPU / Memory / Disk / Network).
-
-> The terminal is built on xterm.js 6.0 with WebGL rendering (auto-fallback to DOM where unsupported) for smoother heavy output; search uses the official addon with full-match highlighting, overview-ruler markers, and a hit counter.
-
-![Terminal Interface](../../screenshots/terminal.jpg)
+| Area | What it is for |
+|------|------|
+| **Host panel** | The home page. Every server you have saved, one click to connect |
+| **Terminal workspace** | The terminal once connected, with SFTP available underneath |
+| **Cloud management** | Instances across your cloud accounts — see [Cloud Management Panel Guide](./cloud.md) |
+| **Config drawer** | Slides in from the right when you add or edit a connection |
+| **Settings menu** | SSL certificate, config files, client upgrade and logs, MCP access |
 
 ---
 
-## Terminal Toolbar
+## Connecting
 
-After connecting, the toolbar provides quick access to common features:
+### New connection
 
-- **Favorites** — Quickly bookmark the current session
-- **Search** — Search terminal content
-- **Tools** — Quick access to common operations
-- **Split** — Split the current terminal horizontally into two independent panes
-- **Suspend** — Explicitly suspend the current session; it remains on the server after closing the tab
+1. On the host panel, click "Add Session" — the config drawer slides in
+2. Fill in:
+   - **Session name** — anything you will recognize (optional)
+   - **Host** — IP or domain
+   - **Port** — 22 by default
+   - **Username** — the SSH user
+   - **Authentication** — password or private key
+3. Click "Connect"
 
----
+### Authentication
 
-## Multi-Line Paste Protection
+| Method | Notes |
+|------|------|
+| **Password** | Enter the SSH password |
+| **Private key** | Paste the key or pick a saved one. Enter its passphrase if it has one |
 
-When you right-click-paste multi-line commands, the entire block is placed on the input line but **not executed automatically** — press Enter once more to run it (trailing newline stripped + bracketed-paste negotiation), preventing an accidentally pasted script from running immediately. Single-line paste keeps the original auto-execute behavior. A subtle hint is shown when the remote side does not enable bracketed paste.
+### SOCKS5 proxy
 
----
+For servers you cannot reach directly, fill in a SOCKS5 proxy address and port in the config drawer.
 
-## Terminal Split-Screen
+### Host fingerprint
 
-Click the "Split" button in the toolbar to split the terminal into two independent panes, each with its own SSH connection — ideal for monitoring logs on one side and running commands on the other.
+The first time you connect to a server you are shown its fingerprint to confirm, and it is remembered.
 
-- **One-click clone** — Connect the second pane to the current host automatically
-- **Independent connections** — Each pane has its own WebSocket
-- **Narrow-screen collapse** — Panes auto-collapse on narrow viewports and restore when widened
-- **Refresh persistence** — Split layout is restored after page refresh
+If you are later told the fingerprint has changed and you have not reinstalled that server, stop — you may not be talking to your machine.
 
----
+### Quick connect
 
-## Session Suspension
+"Quick Connect" on a host card connects straight away; "Load" opens the drawer to edit the connection.
 
-Similar to Unix `screen`, you can explicitly suspend the current SSH session without disconnecting. The session stays alive on the server after closing the tab and can be resumed from the suspended list with command history intact.
+### Auto-reconnect
 
-| Action | Description |
-|--------|-------------|
-| Suspend Session | Click the "Suspend" button in the toolbar |
-| Reattach | Resume from the "Suspended" entry on the host dashboard |
-| Group Suspend | In split mode, supports suspending and reattaching as a group |
-| TTL Limit | Up to 20 suspended sessions per user; cleared on client restart |
+If the server reboots or the network drops, the terminal reconnects on its own.
 
----
+### Tabs
 
-## Persistent Shell & Alerts
+Open as many connections as you like, one per tab. The tab bar shows the current server's CPU, memory, disk, and network usage live.
 
-R-Bot provides an SSH retention suite for long-running operations:
-
-- **Persistent Shell (reattach)** — Shell process keeps running on the server after browser close or network drop, auto-reattaches on next open with command history preserved
-- **Resource Alerts** — Configure CPU / memory / disk thresholds; alerts pushed to Telegram on breach
-- **Multi-Cloud Health Check** — One panel summarizing instance status and DNS info across all cloud platforms
+![Terminal](../../screenshots/terminal.jpg)
 
 ---
 
-## SFTP File Manager
+## Terminal toolbar
 
-After connecting via SSH, click the "SFTP" button in the tab bar to open the file management panel. The SFTP panel appears below the terminal and supports **drag-resizing** the divider to adjust the height ratio between terminal and SFTP.
-
-### Features
-
-| Action | Description |
-|--------|-------------|
-| **Browse Directories** | Click folders to enter; breadcrumb navigation for quick jumping |
-| **Upload Files** | Chunked upload with progress display |
-| **Download Files** | Streaming transfer with 512KB chunks + sliding window acknowledgment |
-| **Online Edit** | syntax highlighting — edit server files directly in the browser |
-| **Delete Files/Folders** | Inline confirmation, supports recursive directory deletion |
-| **Create Directory** | Create new folders in the current path |
-
-### Transfer Manager
-
-Uploads and downloads are consolidated into a dedicated **Transfer Manager panel**:
-
-- Per-task progress bars for concurrent transfers, with live speed and percentage
-- Collapsible to a pill, keeps a recently-finished history, cancel a single transfer or all at once
-- In split mode, each pane's transfer state is isolated — no cross-talk
-
-### Fallback for Hosts Without SFTP
-
-When connecting to hosts without an SFTP subsystem (OpenWrt / dropbear / busybox, etc.), the file panel automatically falls back to the exec channel — browse, upload, download, create directory, delete, and online edit all keep working transparently; a compatibility banner at the top of the panel indicates the degraded transfer mode.
-
-<!-- Screenshot placeholder: SFTP file management panel -->
-<!-- ![SFTP Panel](../../screenshots/sftp.png) -->
+- **Favorites** — select text in the terminal and click ⭐ to save it; click it later to fill it back in
+- **Search** — search the terminal output
+- **Tools** — shortcuts for common admin commands
+- **Split** — split the terminal in two
+- **Suspend** — close the page without disconnecting, pick it up later
 
 ---
 
-## Port Forwarding
+## Multi-line paste protection
 
-Configure SSH port forwarding in the config drawer (while connected).
+Right-click pasting several lines does not run them. The block waits on the input line; press Enter once you have looked it over. Single lines still run as before.
 
-### Local Forward
+This keeps a stray script from running the moment you paste it.
 
-Map a remote service to a local port (e.g., access a remote database):
+---
+
+## Copying text in full-screen programs
+
+In full-screen programs such as Claude Code, vim, or htop, the highlight you get by dragging is drawn by the program itself. Nothing is actually selected, so right-click copy gets nothing.
+
+Hold Shift (Option on Mac) while dragging, then right-click to copy.
+
+---
+
+## Terminal image paste
+
+When you run Claude Code or Codex in the web terminal, you can paste screenshots to them.
+
+| Method | How |
+|------|------|
+| Shortcut | `Cmd+V` on Mac, `Ctrl+Shift+V` on Windows and Linux |
+| Right-click | Right-click paste |
+| Drag and drop | Drop an image file onto the terminal |
+
+PNG / JPG / GIF / WebP, up to 20 MB each, several at a time.
+
+What gets pasted is a path to the image, which Claude Code and Codex pick up as an image. Text on the clipboard still pastes as text.
+
+---
+
+## Split screen
+
+Click "Split" on the toolbar to divide the terminal in two — tail a log on one side, type on the other.
+
+- **One-click clone** — the second pane connects to the same server without re-entering anything
+- **Independent** — each side is its own connection
+- **Survives refresh** — the split layout comes back after reloading the page
+
+---
+
+## Session suspend
+
+Like `screen`: suspend the current session, close the page, and it keeps running. Reattach later from "Suspended" with your output and running commands intact.
+
+| Action | How |
+|------|------|
+| Suspend | Click "Suspend" on the toolbar |
+| Reattach | Pick it from "Suspended" on the host panel |
+| Split pairs | In split mode, both panes suspend and reattach together |
+| Limit | Up to 20 suspended sessions per user, cleared when the client restarts |
+
+---
+
+## Persistent shell and alerts
+
+- **Persistent shell** — close the browser or lose the network and the shell keeps running on the server; it reattaches when you come back
+- **Resource alerts** — set CPU / memory / disk thresholds and get a Telegram message when crossed
+- **Multi-cloud overview** — one page with instance counts, running and stopped, across every cloud
+
+---
+
+## SFTP file manager
+
+Once connected, click "SFTP" on the tab bar and a file panel opens below the terminal. Drag the divider to resize.
+
+| Action | Notes |
+|------|------|
+| **Browse** | Click into folders; the path at the top is clickable to jump back up |
+| **Upload / download** | With progress |
+| **Edit online** | Edit files on the server in the browser, with syntax highlighting |
+| **Delete** | Files and folders; deleting a folder removes everything in it |
+| **New folder** | Create a folder in the current location |
+
+### Transfer manager
+
+Every upload and download in one panel: progress and speed per task, cancel one or all, and a list of recently finished transfers.
+
+### Routers work too
+
+Devices like OpenWrt that have no SFTP support can still be browsed, uploaded to, downloaded from, and edited. The panel shows a compatibility-mode banner when that is happening.
+
+---
+
+## Port forwarding
+
+Set up in the config drawer while connected.
+
+### Local forward
+
+Map a service on the server to a local port — for example a database that only listens on the server's localhost:
 
 | Parameter | Example |
-|-----------|---------|
-| Bind Address | `127.0.0.1` |
-| Bind Port | `3306` |
-| Target Address | `127.0.0.1` |
-| Target Port | `3306` |
+|------|------|
+| Bind address | `127.0.0.1` |
+| Bind port | `3306` |
+| Target address | `127.0.0.1` |
+| Target port | `3306` |
 
-### Remote Forward
+### Remote forward
 
-Expose a local service to a port on the remote server.
-
-<!-- Screenshot placeholder: Port forwarding configuration -->
-<!-- ![Port Forwarding](../../screenshots/port-forward.png) -->
+The other way round: expose a local service on a port on the server.
 
 ---
 
-## Batch Commands
+## Batch commands
 
-Send the same command to multiple hosts simultaneously — ideal for batch operations.
+Send one command to several servers.
 
-1. In the host dashboard, check the target host cards (multi-select supported)
-2. A batch toolbar automatically appears at the bottom showing the selected count
-3. Enter the command in the input field and click execute
-4. Enter the result workbench — results are displayed in real-time as grid cards showing each host's execution status and output
-5. Continue executing new commands directly in the result workbench without re-selecting hosts
+1. Tick the hosts on the host panel
+2. A batch bar appears at the bottom with the selected count
+3. Type the command and run it
+4. Results are shown per host, with status and output for each
+5. Run the next command right from the results page without reselecting
 
 ---
 
-## Session Management
+## Session management
 
-### Host Dashboard
+### Host panel
 
-The default view after login displays all saved sessions as a **responsive card grid**. Each card shows:
+Every saved server as a card, showing:
 
-- Session name and description
-- Host specs (OS, CPU, memory, disk — auto-detected after connection)
-- IP address(es) with one-click copy
-- Last modified timestamp
-- Action buttons: Quick Connect, Load Config, Delete
+- Name and notes
+- OS, CPU, memory, disk (detected after the first connection)
+- IP (one-click copy)
+- Quick connect, load, and delete buttons
 
-The dashboard header provides a search box (filter by name / IP) and an "Add Session" button.
+Search by name or IP at the top.
 
-### Host Tags & Filtering
+### Host tags
 
-Tag host cards to quickly group and filter large session lists:
+Tag servers to group them once you have a lot:
 
-- **Add / Remove Tags** — Type a tag name inline on a card and press Enter to add; click the × on a tag to remove it (up to 12 tags per host, 24 chars each)
-- **Tag Filter Bar** — A tag filter row at the top of the dashboard; selecting multiple tags filters by intersection (AND) and shows a hit count
-- **Expand / Collapse / Clear** — Collapse when there are many tags; clear all filters in one click
-- **Search Matches Tags** — The search box matches session name, IP, and tags
+- Type a tag on a card and press Enter to add it; click × on a tag to remove it
+- Filter by tags at the top of the panel — selecting several shows only hosts carrying all of them
+- The search box matches tags too
 
-### Save Sessions
+### Saving sessions
 
-After a successful connection, save the current configuration as a session from the config drawer for one-click reconnection from the host dashboard. Saved information includes:
+Save the connection from the config drawer after connecting; next time it is one click from the host panel. Connection details and passwords are stored encrypted.
 
-- Session name, description
-- Host, port, username
-- Auth method and credentials (encrypted storage)
+### SSH key management
 
-### SSH Key Management
-
-Centralized management of all SSH private keys:
+Store a private key once and every connection can use it:
 
 - Add / delete keys
-- Concurrent smart matching of saved keys when connecting
-- Keys stored with AES encryption
-
-<!-- Screenshot placeholder: Session list -->
-<!-- ![Session Management](../../screenshots/sessions.png) -->
+- Saved keys are tried automatically when connecting, so you do not have to pick one each time
 
 ---
 
-## Cloud Host Sync
+## Cloud host sync
 
-One-click discover hosts from multiple cloud platforms and auto-import them into the SSH session list — no manual entry needed.
+Import machines you already have on your cloud accounts into the host panel instead of typing them in.
 
-### Supported Platforms
+| Platform | What is imported |
+|------|----------|
+| **Oracle Cloud** | IP, name, shape, region of every instance |
+| **AWS** | IP, name, type, region of EC2 and Lightsail instances |
+| **GCP** | IP, name, machine type, zone |
+| **DigitalOcean** | IP, name, region, size of each Droplet |
+| **Azure** | IP and name of each VM |
+| **SolusVM** | IP of each VPS |
+| **VirtFusion** | IP, name, vendor |
 
-| Platform | Synced Content |
-|----------|----------------|
-| **Oracle Cloud (OCI)** | All instance public/private IPs, names, shapes, regions |
-| **AWS** | EC2 and Lightsail instance public/private IPs, names, instance types / bundles, regions |
-| **GCP** | Compute Engine instance public/private IPs, names, machine types, zones |
-| **DigitalOcean** | Droplet public/private IPs, names, regions, sizes |
-| **Azure** | VM IP addresses and instance info |
-| **SolusVM** | VPS node IP addresses |
-| **VirtFusion** | First public IPv4 / IPv6, instance name, and vendor alias |
+Click "Cloud Host Sync" at the top of the host panel. Progress is shown per cloud, and when it finishes you see how many were added and how many skipped (IPs already present are not duplicated).
 
-### How It Works
-
-1. Click the "Cloud Host Sync" button at the top of the host dashboard
-2. The system queries all configured cloud platform Profiles in parallel
-3. Real-time progress is displayed via SSE (Server-Sent Events) for each platform
-4. Newly discovered hosts are automatically added to the host dashboard (existing IPs are skipped)
-5. After sync completes, a summary shows added count, skipped count, and any errors
-
-> Synced hosts default to SSH port 22, with automatic IPv6 address detection.
+Imported hosts default to port 22; set the username and key once yourself.
 
 ---
 
-## OCI Object Storage Management
+## OCI Object Storage
 
-Manage OCI Object Storage directly from the web interface:
+Manage Oracle Object Storage in the browser:
 
-| Action | Description |
-|--------|-------------|
-| **Browse Buckets** | List all storage buckets |
-| **Browse Objects** | Prefix filtering and pagination |
-| **Upload Files** | Streaming upload with path traversal prevention |
-| **Download Files** | Streaming download |
-| **Delete Objects** | Delete individual files |
-| **Create Folders** | Create directory structures |
-
-<!-- Screenshot placeholder: OCI Object Storage interface -->
-<!-- ![OCI Object Storage](../../screenshots/oss.png) -->
+| Action | Notes |
+|------|------|
+| **Browse buckets** | List every bucket |
+| **Browse objects** | Filter by prefix, paginate |
+| **Upload / download** | Upload and download files |
+| **Delete** | Delete a single file |
+| **New folder** | Create a folder |
 
 ---
 
-## SSL Certificate Configuration
+## SSL certificate configuration
 
-### Built-in Self-Signed Certificate
+The default self-signed certificate works, but the browser keeps warning. A Let's Encrypt certificate removes the warning, and [MCP Access](./mcp.md) requires one.
 
-The client ships with a self-signed PKCS12 certificate — works out of the box.
+Enable ACME under Settings → SSL Certificate Settings, filling in either an IP or a domain:
 
-### ACME Auto-Certificate (Let's Encrypt)
+| Option | Requirement |
+|------|------|
+| **Server public IP** | Port 80 has to be open for a few seconds while the certificate is issued |
+| **Domain** | No port 80 needed, but the domain must be on Cloudflare and your Cloudflare credentials (API Token, or email + Global API Key) must be in the config file settings |
 
-Supports automatic issuance and renewal of Let's Encrypt certificates. Requirements:
+Add a notification email — Let's Encrypt sends expiry reminders there.
 
-1. A domain name pointing to your server
-2. Port 80 accessible (for HTTP-01 verification)
-
-Configure in the web interface under "Settings":
-
-| Parameter | Description |
-|-----------|-------------|
-| **Domain/IP** | Domain to bind the certificate to |
-| **Email** | Let's Encrypt notification email |
-| **Challenge Port** | HTTP-01 verification port, default 80 |
-
-Once configured, certificates are issued automatically and renewed 2 days before expiry.
+Renewal is automatic.
 
 ---
 
-## Multi-Language Support
+## Interface language
 
-The web interface supports Chinese/English switching via the language selector in the top bar.
-
-- 简体中文 (zh-CN)
-- English (en)
-
----
-
-## Technical Specifications
-
-| Item | Specification |
-|------|---------------|
-| Protocol | HTTPS (TLSv1.3) + WebSocket |
-| Terminal | xterm.js 6.0 (WebGL rendering with DOM fallback) |
-| Max Connections | 200 concurrent |
-| Max Message Size | 8 MB |
-| Stale Connection Cleanup | 30-minute timeout with auto-reclaim |
-| Download Transfer | 512 KB chunks + sliding window (4 windows) |
+Switch between 简体中文 and English in the top bar.
